@@ -12,12 +12,12 @@ const { collection, nodes } = Astro.props;
 ---
 
 <nav aria-label={`${collection} contents`}>
-  <ul class="space-y-2">
+  <ul class="space-y-0.5">
     {nodes.map((node) => (
       <li>
         {node.kind === 'folder' ? (
           <details open class="group">
-            <summary class="cursor-pointer list-none rounded-sm px-2 py-1 text-sm font-medium text-[var(--text-muted)] transition hover:bg-[var(--surface-muted)] hover:text-[var(--text)]">
+            <summary class="cursor-pointer list-none rounded-sm px-2 py-0.5 text-sm font-medium text-[var(--text-muted)] transition hover:bg-[var(--surface-muted)] hover:text-[var(--text)]">
               <span class="mr-2 text-[var(--accent)]">▾</span>
               {node.indexEntry ? (
                 <a class="hover:text-[var(--accent)]" href={withBase(`${collection}/${node.indexEntry.id}`)}>
@@ -31,7 +31,7 @@ const { collection, nodes } = Astro.props;
           </details>
         ) : (
           <a
-            class="block rounded-sm px-2 py-1.5 text-sm text-[var(--text-muted)] transition hover:bg-[var(--surface-muted)] hover:text-[var(--accent)]"
+            class="block rounded-sm px-2 py-0.5 text-sm text-[var(--text-muted)] transition hover:bg-[var(--surface-muted)] hover:text-[var(--accent)]"
             href={withBase(`${collection}/${node.entry.id}`)}
           >
             {node.name}
