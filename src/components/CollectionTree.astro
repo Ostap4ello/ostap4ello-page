@@ -6,19 +6,35 @@ import type { ContentTreeNode } from '../lib/content';
 interface Props {
   collection: CollectionName;
   nodes: ContentTreeNode[];
+  heading: string;
+  isRoot?: boolean;
 }
 
-const { collection, nodes } = Astro.props;
+const { collection, nodes, heading, isRoot = true } = Astro.props;
 ---
 
-<nav aria-label={`${collection} contents`}>
+<nav aria-label={`${collection} contents`} data-collection-tree={isRoot ? '' : undefined}>
+  {isRoot && (
+    <div class="mb-3 flex items-center justify-between gap-2">
+      <h2 class="text-xs font-semibold uppercase tracking-wide text-[var(--text-subtle)]">{heading}</h2>
+      {nodes.some((node) => node.kind === 'folder') && (
+        <button
+          type="button"
+          class="rounded-sm px-2 py-0.5 text-xs text-[var(--text-muted)] transition hover:bg-[var(--surface-muted)] hover:text-[var(--accent)]"
+          data-tree-toggle
+        >
+          Expand
+        </button>
+      )}
+    </div>
+  )}
   <ul class="space-y-0.5">
     {nodes.map((node) => (
       <li>
         {node.kind === 'folder' ? (
-          <details open class="group">
+          <details class="group">
             <summary class="cursor-pointer list-none rounded-sm px-2 py-0.5 text-sm font-medium text-[var(--text-muted)] transition hover:bg-[var(--surface-muted)] hover:text-[var(--text)]">
-              <span class="mr-2 text-[var(--accent)]">▾</span>
+              <span class="mr-2 inline-block -rotate-90 text-[var(--accent)] transition-transform group-open:rotate-0">▾</span>
               {node.indexEntry ? (
                 <a class="hover:text-[var(--accent)]" href={withBase(`${collection}/${node.indexEntry.id}`)}>
                   {node.name}
@@ -26,7 +42,7 @@ const { collection, nodes } = Astro.props;
               ) : node.name}
             </summary>
             <div class="ml-4 border-l border-[var(--border)] pl-3 pt-1">
-              <Astro.self collection={collection} nodes={node.children} />
+              <Astro.self collection={collection} nodes={node.children} heading={heading} isRoot={false} />
             </div>
           </details>
         ) : (
@@ -41,3 +57,27 @@ const { collection, nodes } = Astro.props;
     ))}
   </ul>
 </nav>
+
+<script>
+  for (const tree of document.querySelectorAll<HTMLElement>('[data-collection-tree]')) {
+    const button = tree.querySelector<HTMLButtonElement>('[data-tree-toggle]');
+    if (!button) continue;
+
+    const folders = Array.from(tree.querySelectorAll<HTMLDetailsElement>('details'));
+    const updateButton = () => {
+      button.textContent = folders.every((folder) => folder.open)
+        ? 'Collapse'
+        : 'Expand';
+    };
+
+    folders.forEach((folder) => folder.addEventListener('toggle', updateButton));
+    button.addEventListener('click', () => {
+      const expand = folders.some((folder) => !folder.open);
+      folders.forEach((folder) => {
+        folder.open = expand;
+      });
+      updateButton();
+    });
+    updateButton();
+  }
+</script>

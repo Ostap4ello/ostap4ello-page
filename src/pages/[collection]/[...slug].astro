@@ -56,8 +56,7 @@ const tree = buildContentTree(collectionEntries);
     </article>
     <div class="order-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-1">
       <aside class="rounded-sm border border-[var(--border)] bg-[var(--surface-muted)] p-4">
-        <h2 class="mb-3 text-xs font-semibold uppercase tracking-wide text-[var(--text-subtle)]">File Tree</h2>
-        <CollectionTree collection={collection} nodes={tree} />
+        <CollectionTree collection={collection} nodes={tree} heading="File Tree" />
       </aside>
       <div class="hidden lg:block">
         <TableOfContents headings={headings as TocHeading[]} />

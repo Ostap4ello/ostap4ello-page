@@ -28,8 +28,7 @@ const label = collection === 'docs' ? 'Docs' : 'Misc';
     </p>
     <div class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_16rem]">
       <aside class="rounded-sm border border-[var(--border)] bg-[var(--surface-muted)] p-4 lg:sticky lg:top-6 lg:self-start">
-        <h2 class="mb-3 text-xs font-semibold uppercase tracking-wide text-[var(--text-subtle)]">Contents</h2>
-        <CollectionTree collection={collection} nodes={tree} />
+        <CollectionTree collection={collection} nodes={tree} heading="Contents" />
       </aside>
     </div>
   </section>
