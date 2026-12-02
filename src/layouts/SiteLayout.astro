@@ -31,9 +31,10 @@ const links = [
       rel="stylesheet"
     />
     <script is:inline>
-      const savedTheme = localStorage.getItem('theme');
-      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : systemTheme;
+      const themePreference = 'system';
+      const initialSystemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.themePreference = themePreference;
+      document.documentElement.dataset.theme = themePreference === 'system' ? initialSystemTheme : themePreference;
     </script>
     <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
     <title>{title}</title>
@@ -78,20 +79,30 @@ const links = [
     <script is:inline>
       const themeButton = document.querySelector('[data-theme-toggle]');
       const themeIcon = document.querySelector('[data-theme-icon]');
-      const getTheme = () => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+      const root = document.documentElement;
+      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+      const getPreference = () => root.dataset.themePreference || 'system';
+      const getTheme = () => root.dataset.theme === 'dark' ? 'dark' : 'light';
       const updateThemeButton = () => {
         if (themeButton) {
-          const theme = getTheme();
-          themeButton.setAttribute('aria-label', `Current theme: ${theme}. Activate to switch theme.`);
-          themeButton.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+          const nextTheme = getTheme() === 'dark' ? 'light' : 'dark';
+          themeButton.setAttribute('aria-label', `Theme: ${getPreference()}. Activate to switch to ${nextTheme} mode.`);
         }
         if (themeIcon) themeIcon.textContent = getTheme() === 'dark' ? '☀' : '☾';
       };
-      themeButton?.addEventListener('click', () => {
-        const nextTheme = getTheme() === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = nextTheme;
-        localStorage.setItem('theme', nextTheme);
+      const applyTheme = (preference) => {
+        root.dataset.themePreference = preference;
+        root.dataset.theme = preference;
         updateThemeButton();
+      };
+      themeButton?.addEventListener('click', () => {
+        applyTheme(getTheme() === 'dark' ? 'light' : 'dark');
+      });
+      systemTheme.addEventListener('change', () => {
+        if (getPreference() === 'system') {
+          root.dataset.theme = systemTheme.matches ? 'dark' : 'light';
+          updateThemeButton();
+        }
       });
       updateThemeButton();
     </script>
