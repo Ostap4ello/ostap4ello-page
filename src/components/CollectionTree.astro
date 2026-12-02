@@ -18,7 +18,12 @@ const { collection, nodes } = Astro.props;
         {node.kind === 'folder' ? (
           <details open class="group">
             <summary class="cursor-pointer list-none rounded-sm px-2 py-1 text-sm font-medium text-[var(--text-muted)] transition hover:bg-[var(--surface-muted)] hover:text-[var(--text)]">
-              <span class="mr-2 text-[var(--accent)]">▾</span>{node.name}
+              <span class="mr-2 text-[var(--accent)]">▾</span>
+              {node.indexEntry ? (
+                <a class="hover:text-[var(--accent)]" href={withBase(`${collection}/${node.indexEntry.id}`)}>
+                  {node.name}
+                </a>
+              ) : node.name}
             </summary>
             <div class="ml-4 border-l border-[var(--border)] pl-3 pt-1">
               <Astro.self collection={collection} nodes={node.children} />
